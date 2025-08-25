@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter AI Assistant 测试页面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f7f9fa;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .mock-tweet {
+            border: 1px solid #e1e8ed;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 20px 0;
+            background: white;
+        }
+        .mock-reply-box {
+            border: 1px solid #cfd9de;
+            border-radius: 20px;
+            padding: 12px;
+            margin: 12px 0;
+            min-height: 40px;
+            background: #f7f9fa;
+        }
+        [contenteditable="true"] {
+            outline: none;
+            min-height: 20px;
+        }
+        [data-testid="toolBar"] {
+            display: flex;
+            align-items: center;
+            margin-top: 12px;
+            gap: 8px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Twitter AI Assistant 测试页面</h1>
+        
+        <div class="status info">
+            <strong>测试说明：</strong>这个页面模拟了Twitter的回复界面，用于测试AI助手插件是否能正常工作。
+        </div>
+        
+        <div class="mock-tweet">
+            <h3>模拟推文</h3>
+            <p>这是一条测试推文，用于验证AI助手功能。AI助手应该能够读取这条推文并生成智能回复。</p>
+        </div>
+        
+        <div class="mock-reply-box">
+            <div contenteditable="true" aria-label="回复推文" data-testid="tweetTextarea_0" 
+                 style="min-height: 20px; outline: none;">
+                点击这里开始回复...
+            </div>
+            <div data-testid="toolBar">
+                <!-- AI按钮将会被插件添加到这里 -->
+            </div>
+        </div>
+        
+        <div class="mock-reply-box">
+            <form>
+                <div contenteditable="true" aria-label="Post your reply" 
+                     style="min-height: 20px; outline: none;">
+                    Another reply box for testing...
+                </div>
+                <div data-testid="toolBar">
+                    <!-- AI按钮将会被插件添加到这里 -->
+                </div>
+            </form>
+        </div>
+        
+        <div id="status-log">
+            <h3>插件状态日志</h3>
+            <div id="log-content" style="background: #f8f9fa; padding: 12px; border-radius: 6px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto;">
+                等待插件加载...
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 监听控制台日志
+        const originalLog = console.log;
+        const logContent = document.getElementById('log-content');
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            const logEntry = document.createElement('div');
+            logEntry.style.marginBottom = '4px';
+            logEntry.style.padding = '2px 0';
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            
+            logContent.appendChild(logEntry);
+            logContent.scrollTop = logContent.scrollHeight;
+        };
+        
+        // 页面加载完成后的测试
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('测试页面已加载');
+            console.log('当前URL:', window.location.href);
+            console.log('找到的回复框数量:', document.querySelectorAll('[contenteditable="true"]').length);
+            console.log('找到的工具栏数量:', document.querySelectorAll('[data-testid="toolBar"]').length);
+        });
+        
+        // 定期检查AI按钮是否已添加
+        setInterval(() => {
+            const aiButtons = document.querySelectorAll('.ai-reply-button');
+            if (aiButtons.length > 0) {
+                const statusDiv = document.querySelector('.status.info');
+                if (statusDiv && !statusDiv.classList.contains('success')) {
+                    statusDiv.className = 'status success';
+                    statusDiv.innerHTML = '<strong>✅ 成功：</strong>AI助手按钮已成功添加到页面！';
+                }
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
